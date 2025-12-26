@@ -76,7 +76,7 @@ else:
 ####################################################
 
 
-debug_exports = False 
+debug_exports = False
 debug_trace = False
 
 def debugprint(info):
@@ -935,7 +935,7 @@ def thumb_connectors(side='right', style_override=None):
         return minidox_thumb_connectors()
     elif _thumb_style == "CARBONFET":
         return carbonfet_thumb_connectors()
-      
+
     elif "TRACKBALL" in _thumb_style:
         if (side == ball_side or ball_side == 'both'):
             if _thumb_style == "TRACKBALL_ORBYL":
@@ -944,7 +944,7 @@ def thumb_connectors(side='right', style_override=None):
                 return tbcj_thumb_connectors()
         else:
             return thumb_connectors(side, style_override=other_thumb)
-          
+
     else:
         return default_thumb_connectors()
 
@@ -2062,7 +2062,7 @@ def tbcj_thumb_layout(shape):
 
 #def oct_corner(i, radius, shape):
 #    i = (i+1)%8
-#    
+#
 #    points_x = [1, 2, 2, 1, -1, -2, -2, -1]
 #    points_y = [2, 1, -1, -2, -2, -1, 1, 2]
 #
@@ -2075,7 +2075,7 @@ def oct_corner(i, diameter, shape):
 
     r = radius
     m = radius * math.tan(math.pi / 8)
-    
+
     points_x = [m, r, r, m, -m, -r, -r, -m]
     points_y = [r, m, -m, -r, -r, -m, m, r]
 
@@ -2653,7 +2653,7 @@ def thumb_connection(side='right', style_override=None, skeleton=False):
         return minidox_thumb_connection(side=side, skeleton=skeleton)
     elif _thumb_style == "CARBONFET":
         return carbonfet_thumb_connection(side=side, skeleton=skeleton)
-      
+
     elif "TRACKBALL" in _thumb_style:
         if (side == ball_side or ball_side == 'both'):
             if _thumb_style == "TRACKBALL_ORBYL":
@@ -3166,7 +3166,8 @@ rj9_start = list(
     )
 )
 
-rj9_position = (rj9_start[0], rj9_start[1], 11)
+# rj9_position = (rj9_start[0], rj9_start[1], 11)
+rj9_position = [-48.519815907778835, 66.67865329285661, 25]
 
 
 def rj9_cube():
@@ -3178,13 +3179,14 @@ def rj9_cube():
 
 def rj9_space():
     debugprint('rj9_space()')
-    return translate(rj9_cube(), rj9_position)
+    return translate(rotate(rj9_cube(), [0,90,0]), rj9_position)
 
 
 def rj9_holder():
     print('rj9_holder()')
     shape = union([translate(box(10.78, 9, 18.38), (0, 2, 0)), translate(box(10.78, 13, 5), (0, 0, 5))])
-    shape = difference(rj9_cube(), [shape])
+    shape = rotate(difference(rj9_cube(), [shape]), [0, 90, 0])
+
     shape = translate(shape, rj9_position)
 
     return shape
@@ -4047,10 +4049,10 @@ def model_side(side="right"):
         s2 = union([s2, usb_holder()])
         s2 = difference(s2, [usb_holder_hole()])
 
-    if controller_mount_type in ['RJ9_USB_TEENSY', 'RJ9_USB_WALL']:
+    if controller_mount_type in ['RJ9_USB_TEENSY', 'RJ9_USB_WALL', 'RJ9_EXTERNAL']:
         s2 = difference(s2, [rj9_space()])
 
-    if controller_mount_type in ['EXTERNAL']:
+    if controller_mount_type in ['EXTERNAL', 'RJ9_EXTERNAL']:
         s2 = difference(s2, [external_mount_hole()])
 
     if controller_mount_type in ['PCB_MOUNT']:
@@ -4066,7 +4068,7 @@ def model_side(side="right"):
     s2 = difference(s2, [union(screw_insert_holes(side=side))])
     shape = union([shape, s2])
 
-    if controller_mount_type in ['RJ9_USB_TEENSY', 'RJ9_USB_WALL']:
+    if controller_mount_type in ['RJ9_USB_TEENSY', 'RJ9_USB_WALL', 'RJ9_EXTERNAL']:
         shape = union([shape, rj9_holder()])
 
     if oled_mount_type == "UNDERCUT":
